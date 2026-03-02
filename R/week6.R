@@ -17,16 +17,15 @@ str_c("The average number of characters/citation was", " ", mean(str_length(cita
 citations_tbl <- tibble(line = seq_along(citations_txt), cite = citations_txt) %>%
   mutate(authors = str_extract(cite, pattern = "^[^\\(]+"),
          year = str_extract(cite, pattern = "\\d{4}"),
-         title = str_match(cite, pattern = "\\(\\d{4}\\)\\.\\s(.+?)\\.")[,2])
-
-
-
-
-
-#  year, title, journal_title, book_title, journal_page_start, journal_page_end, book_page_start, book_page_end, and doi 
-
-
-
-
+         title = str_extract(cite, pattern = "(?<=\\(\\d{4}\\)\\.\\s).*?(?=\\.)"),
+         journal_title = str_extract(cite, "(?<=\\.\\s)([^.]+)(?=,\\s\\d+,)"),
+         book_title = if_else(is.na(journal_title), title, NA),
+         journal_page_start = if_else(!is.na(journal_title), str_extract(cite, "(?<=,\\s)\\d+(?=[-?])"), NA),
+         journal_page_end = if_else(!is.na(journal_title), str_extract(cite, "(?<=[-?])\\d+(?=\\.(?!\\n))"), NA),
+         book_page_start = if_else(!is.na(book_title), str_extract(cite, "(?<=pp\\.)[\\s]?[\\divx]+(?=[-?])"), NA),
+         book_page_end = if_else(!is.na(book_title),str_extract(cite, "(?<=[-?])[\\divx]+(?=\\))"), NA),
+         doi = str_extract(cite, pattern = "(?<=doi:).*$"),
+         perf_ref = str_detect(title, pattern = regex("performance", ignore_case = TRUE)),
+         first_author = str_extract(authors, pattern = "^[^,\\s]+,?\\s*[A-Z]\\.?(?:[A-Z]\\.?)*"))
 
 # Analysis
