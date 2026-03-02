@@ -2,8 +2,8 @@
 setwd(dirname(rstudioapi::getActiveDocumentContext()$path))
 library(stringi)
 library(tidyverse)
-#
-#
+
+
 
 # Data Import
 citations <- stri_read_lines("../data/cites.txt", encoding = "latin1")
@@ -12,7 +12,7 @@ str_c("The number of blank lines eliminated was ", length(citations) - length(ci
 str_c("The average number of characters/citation was", " ", mean(str_length(citations_txt))) #Added an empty string for readability 
 
 # Data Cleaning
-#sample_n(citations_tbl, 20)
+sample_n(citations_tbl, 20)
 
 citations_tbl <- tibble(line = seq_along(citations_txt), cite = citations_txt) %>%
   mutate(authors = str_extract(cite, pattern = "^[^\\(]+"),
@@ -29,3 +29,24 @@ citations_tbl <- tibble(line = seq_along(citations_txt), cite = citations_txt) %
          first_author = str_extract(authors, pattern = "^[^,\\s]+,?\\s*[A-Z]\\.?(?:[A-Z]\\.?)*"))
 
 # Analysis
+citations_tbl %>%
+  summarize(
+    cites = n(),
+    first_authors = sum(!is.na(first_author)),
+    articles = sum(!is.na(journal_title)),
+    chapters = sum(!is.na(book_title))
+  )
+
+
+
+citations_tbl %>%
+  filter(perf_ref, !is.na(journal_title)) %>%
+  count(journal_name = journal_title, name = "frequency") %>% 
+  slice_max(frequency, n = 10) %>%
+  arrange(desc((frequency)))
+
+
+citations_tbl %>% 
+  count(citation = cite, name = "frequency") %>% 
+  slice_max(frequency, n = 10) %>%
+  arrange(desc(frequency))
